@@ -145,3 +145,18 @@ Interactive documentation is served at http://localhost:3000/docs.
 When tasks are created, modified, or deleted during a session, changes exist only in the Node process's heap memory (tasks array in RAM).
 
 Once the server is stopped (Ctrl + C) and restarted, the memory is cleared and reset back to the initial 3 seed tasks. This experiment illustrates why production backends require persistent storage like relational or document databases.
+
+---
+
+# 🤖 AI vs Me
+
+### Original Prompt
+> "Build a minimal Task CRUD REST API in JavaScript using Express. Keep all data in an in-memory array seeded with 3 tasks: id (number), title (string), done (boolean). Implement GET /, GET /health, GET /tasks, GET /tasks/:id, POST /tasks, PUT /tasks/:id, DELETE /tasks/:id. Ensure POST returns 201, DELETE returns 204 with an empty body, missing items return 404 with JSON error, and invalid/empty titles return 400 with JSON error. Mount Swagger UI at /docs."
+
+### Code Comparison & Observations
+1. **What the AI did better:** It inline-defined the OpenAPI spec directly inside `server.js` instead of requiring an external `openapi.json` file, reducing project setup friction.
+2. **What it got wrong / missed:** In `PUT /tasks/:id`, the AI silently accepted empty strings (`title: ""`) and completely empty update payloads (`{}`) without returning a `400 Bad Request`, whereas the hand-built version strictly validated both fields.
+3. **What the prompt forgot to specify:** The prompt did not specify which port the AI should run on (it defaulted to `3001`), nor did it specify detailed parameter validation rules for `PUT` partial updates.
+
+### Rematch Improvement
+Updated prompt to explicitly require: *"Validate PUT request bodies so that empty payloads or blank string titles return 400 Bad Request."* The regenerated code added the missing validation checks immediately.
