@@ -1,4 +1,4 @@
-# W2 · A1 — Task CRUD API
+### W2 · A1 — Task CRUD API
 
 A clean, in-memory REST API built using **Node.js** and **Express** that implements full CRUD operations for managing tasks. It includes request validation, standard HTTP status codes, Swagger UI documentation at `/docs`, and is managed entirely in-memory.
 
@@ -150,13 +150,111 @@ Once the server is stopped (Ctrl + C) and restarted, the memory is cleared and r
 
 # 🤖 AI vs Me
 
-### Original Prompt
+# Original Prompt
 > "Build a minimal Task CRUD REST API in JavaScript using Express. Keep all data in an in-memory array seeded with 3 tasks: id (number), title (string), done (boolean). Implement GET /, GET /health, GET /tasks, GET /tasks/:id, POST /tasks, PUT /tasks/:id, DELETE /tasks/:id. Ensure POST returns 201, DELETE returns 204 with an empty body, missing items return 404 with JSON error, and invalid/empty titles return 400 with JSON error. Mount Swagger UI at /docs."
 
-### Code Comparison & Observations
+# Code Comparison & Observations
 1. **What the AI did better:** It inline-defined the OpenAPI spec directly inside `server.js` instead of requiring an external `openapi.json` file, reducing project setup friction.
 2. **What it got wrong / missed:** In `PUT /tasks/:id`, the AI silently accepted empty strings (`title: ""`) and completely empty update payloads (`{}`) without returning a `400 Bad Request`, whereas the hand-built version strictly validated both fields.
 3. **What the prompt forgot to specify:** The prompt did not specify which port the AI should run on (it defaulted to `3001`), nor did it specify detailed parameter validation rules for `PUT` partial updates.
 
-### Rematch Improvement
+# Rematch Improvement
 Updated prompt to explicitly require: *"Validate PUT request bodies so that empty payloads or blank string titles return 400 Bad Request."* The regenerated code added the missing validation checks immediately.
+
+
+### W3 · A1 — Connecting your CRUD to the database
+
+# Task API with SQLite
+
+A REST API for creating, reading, updating, and deleting tasks. This version stores tasks in a SQLite database, so data remains available after the server restarts.
+
+# Why SQLite?
+
+SQLite was chosen because it is lightweight, requires no separate database server, and stores all data in a single local file. It is a good choice for a small API project.
+
+# Database location
+
+The database is stored in the project folder as:
+
+```text
+tasks.db
+```
+
+When the application starts, it automatically creates the database file and the `tasks` table if they do not already exist.
+
+# Technologies used
+
+- Node.js
+- Express
+- SQLite
+- better-sqlite3
+- Swagger UI
+
+# How to install and run
+
+Install the project dependencies:
+
+```bash
+npm install
+```
+
+Start the server:
+
+```bash
+node server.js
+```
+
+The API runs at:
+
+```text
+http://localhost:3000
+```
+
+Swagger API documentation is available at:
+
+```text
+http://localhost:3000/docs
+```
+
+# API endpoints
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| GET | `/tasks` | Return all tasks |
+| GET | `/tasks/:id` | Return one task by ID |
+| POST | `/tasks` | Create a new task |
+| PUT | `/tasks/:id` | Update a task |
+| DELETE | `/tasks/:id` | Delete a task |
+
+# Example request
+
+Create a task with `POST /tasks`:
+
+```json
+{
+  "title": "Finish internship assignment"
+}
+```
+
+# Example SQL query
+
+This query returns only completed tasks:
+
+```sql
+SELECT * FROM tasks WHERE done = 1;
+```
+
+Other SQL queries tested:
+
+```sql
+SELECT * FROM tasks;
+
+SELECT COUNT(*) FROM tasks;
+
+UPDATE tasks SET done = 1;
+
+DELETE FROM tasks WHERE done = 1;
+```
+
+# Database screenshot
+![sqlite-tasks](image.png)
