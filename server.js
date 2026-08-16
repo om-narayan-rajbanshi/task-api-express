@@ -1,6 +1,12 @@
 const express = require("express");
+const swaggerUi = require("swagger-ui-express");
+const swaggerDocument = require("./openapi.json");
+
 const app = express();
 app.use(express.json());
+
+// Stage 5: Swagger UI at /docs
+app.use("/docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
 // In-memory list
 let tasks = [
@@ -57,7 +63,7 @@ app.post("/tasks", (req, res) => {
   res.status(201).json(newTask);
 });
 
-// Stage 4: Update & Delete
+// Stage 4
 app.put("/tasks/:id", (req, res) => {
   const id = parseInt(req.params.id, 10);
   const task = tasks.find(t => t.id === id);
