@@ -39,11 +39,10 @@ app.get("/tasks/:id", (req, res) => {
   res.status(200).json(task);
 });
 
-// Stage 3: Create a task with validation
+// Stage 3
 app.post("/tasks", (req, res) => {
   const { title } = req.body;
 
-  // Validation: Check if title is missing, not a string, or blank
   if (!title || typeof title !== "string" || !title.trim()) {
     return res.status(400).json({ error: "Field 'title' is required and cannot be empty" });
   }
@@ -56,6 +55,50 @@ app.post("/tasks", (req, res) => {
 
   tasks.push(newTask);
   res.status(201).json(newTask);
+});
+
+// Stage 4: Update & Delete
+app.put("/tasks/:id", (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  const task = tasks.find(t => t.id === id);
+
+  if (!task) {
+    return res.status(404).json({ error: `Task ${id} not found` });
+  }
+
+  const { title, done } = req.body;
+
+  if (title === undefined && done === undefined) {
+    return res.status(400).json({ error: "At least one field ('title' or 'done') is required" });
+  }
+
+  if (title !== undefined) {
+    if (typeof title !== "string" || !title.trim()) {
+      return res.status(400).json({ error: "Title must be a non-empty string" });
+    }
+    task.title = title.trim();
+  }
+
+  if (done !== undefined) {
+    if (typeof done !== "boolean") {
+      return res.status(400).json({ error: "Done must be a boolean" });
+    }
+    task.done = done;
+  }
+
+  res.status(200).json(task);
+});
+
+app.delete("/tasks/:id", (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  const index = tasks.findIndex(t => t.id === id);
+
+  if (index === -1) {
+    return res.status(404).json({ error: `Task ${id} not found` });
+  }
+
+  tasks.splice(index, 1);
+  res.status(204).send();
 });
 
 const PORT = 3000;
