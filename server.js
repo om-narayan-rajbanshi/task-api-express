@@ -221,3 +221,53 @@ app.get("/protected/profile", async (req, res) => {
     },
   });
 });
+
+// Stage 4: Reusable auth middleware
+async function requireAuth(req, res, next) {
+  const authHeader = req.headers.authorization || "";
+  const [scheme, token] = authHeader.split(" ");
+
+  if (scheme !== "Bearer" || !token) {
+    return res.status(401).json({
+      error: "Access token required",
+    });
+  }
+
+  const { data, error } = await supabase.auth.getUser(token);
+
+  if (error || !data.user) {
+    return res.status(401).json({
+      error: "Invalid or expired token",
+    });
+  }
+
+  req.user = data.user;
+  return next();
+}
+
+app.get("/protected/profile", requireAuth, (req, res) => {
+  return res.status(200).json({
+    user: {
+      id: req.user.id,
+      email: req.user.email,
+      created_at: req.user.created_at,
+    },
+  });
+});
+
+app.get("/protected/dashboard", requireAuth, (req, res) => {
+  return res.status(200).json({
+    message: `Welcome back, ${req.user.email}`,
+    userId: req.user.id,
+  });
+});
+
+app.post("/auth/logout", requireAuth, async (req, res) => {
+  const { error } = await supabase.auth.signOut();
+
+  if (error) {
+    return res.status(400).json({ error: error.message });
+  }
+
+  return res.status(204).send();
+});
