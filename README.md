@@ -320,3 +320,132 @@ Content-Length: 152
 ## Database Verification
 
 ![PostgreSQL Tasks Table](./postgres-tasks.png)
+
+
+
+# Task & Auth API (Express + Supabase Auth)
+
+A REST API built with **Node.js**, **Express**, and **Supabase Auth** that supports user sign-up, log-in, log-out, Bearer JWT verification via reusable middleware, public and protected endpoints, and interactive **Swagger UI** documentation at `/docs`.
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+* Node.js (version 18+ recommended)
+* Git
+* A free [Supabase](https://supabase.com) project with Email sign-in enabled (and *Confirm email* turned off for local testing)
+
+### Installation & Run
+
+1. Clone the repository:
+   ```bash
+   git clone [https://github.com/TheScorpius/task-api-express.git](https://github.com/TheScorpius/task-api-express.git)
+   cd task-api-express
+
+```
+
+2. Install dependencies:
+```bash
+npm install
+
+```
+
+
+3. Set up environment variables:
+```bash
+cp .env.example .env
+
+```
+
+
+Fill in your Supabase **Project URL** and **anon (`public`) key** inside `.env` (never commit `.env` or use the `service_role` key here).
+4. Start the server:
+```bash
+node server.js
+
+```
+
+
+
+The server starts on `http://localhost:3000`, and Swagger UI is available at `http://localhost:3000/docs`.
+
+---
+
+## 🔐 Environment Variables
+
+Use `.env.example` as a template for your local `.env` file (`.env` is git-ignored):
+
+| Variable | Description | Example |
+| --- | --- | --- |
+| `SUPABASE_URL` | Your Supabase project URL | `https://your-project-ref.supabase.co` |
+| `SUPABASE_KEY` | Your Supabase `anon` (`public`) API key | `your_supabase_anon_key` |
+| `PORT` | Port the Express server listens on | `3000` |
+| `DATABASE_URL` | Optional PostgreSQL URL if running `/tasks` DB routes | `postgres://postgres:dev@localhost:5432/tasks` |
+
+---
+
+## 📡 API Endpoints
+
+| Method | Endpoint | Auth Required | Description | Success / Error Codes |
+| --- | --- | --- | --- | --- |
+| `POST` | `/auth/signup` | No | Register a new user via Supabase Auth | `201 Created` / `400 Bad Request` |
+| `POST` | `/auth/login` | No | Authenticate and receive `access_token` (JWT) & `refresh_token` | `200 OK` / `400`, `401` |
+| `POST` | `/auth/logout` | Yes (`Bearer <token>`) | Sign out current session via `requireAuth` | `204 No Content` / `401 Unauthorized` |
+| `GET` | `/public/info` | No | Public endpoint open to unauthenticated callers | `200 OK` |
+| `GET` | `/protected/profile` | Yes (`Bearer <token>`) | Return verified user metadata (`id`, `email`, `created_at`) | `200 OK` / `401 Unauthorized` |
+| `GET` | `/protected/dashboard` | Yes (`Bearer <token>`) | Protected route guarded by the shared `requireAuth` middleware | `200 OK` / `401 Unauthorized` |
+| `GET` | `/tasks` | No | List tasks from PostgreSQL (when DB is configured) | `200 OK` |
+| `GET` | `/health` | No | Server health check | `200 OK` |
+
+---
+
+## 📖 Swagger UI Interactive Documentation
+
+Interactive API documentation with Bearer JWT authorization (`securitySchemes`) is served at `http://localhost:3000/docs`. Click **Authorize**, paste the `access_token` from `POST /auth/login` (without typing `Bearer `), and test protected endpoints directly in the browser.
+
+---
+
+## 🧪 Checkpoint Verification (`curl -i`)
+
+1. Sign up a new user (`201`):
+```bash
+curl -i -X POST http://localhost:3000/auth/signup \
+  -H "Content-Type: application/json" \
+  -d '{"email":"test@example.com","password":"password123"}'
+
+```
+
+
+2. Log in to receive a JWT `access_token` (`200`):
+```bash
+curl -i -X POST http://localhost:3000/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"test@example.com","password":"password123"}'
+
+```
+
+
+3. Call a protected route with a valid Bearer token (`200`):
+```bash
+curl -i http://localhost:3000/protected/profile \
+  -H "Authorization: Bearer <YOUR_ACCESS_TOKEN>"
+
+```
+
+
+4. Reject a tampered or missing token (`401`):
+```bash
+curl -i http://localhost:3000/protected/profile \
+  -H "Authorization: Bearer invalid.token.here"
+
+```
+
+
+
+```
+
+<ElicitationsGroup message="Once your README is saved and pushed:">
+  <Elicitation label="Try the optional extras (403, refresh token, or JWT inspection)" query="Walk me through adding a 403 admin check, a refresh-token endpoint, or inspecting my JWT payload in W2 A4."/>
+  <Elicitation label="Start Stage 7 (The AI rematch)" query="Guide me through Stage 7 (the AI rematch) to write my own prompt, test the AI code in quarantine, and diff it against mine."/>
+</ElicitationsGroup>
