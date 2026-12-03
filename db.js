@@ -5,6 +5,11 @@ const pool = new Pool({
 });
 
 async function initDb() {
+  if (!process.env.DATABASE_URL) {
+    console.warn("DATABASE_URL not set; skipping Postgres init for auth routes.");
+    return;
+  }
+
   await pool.query(`
     CREATE TABLE IF NOT EXISTS tasks (
       id SERIAL PRIMARY KEY,
