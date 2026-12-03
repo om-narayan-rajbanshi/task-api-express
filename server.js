@@ -67,7 +67,30 @@ app.post("/auth/login", async (req, res) => {
   });
 });
 
-// Stage 2: Read from Postgres
+// Stage 2: Public & protected gates
+app.get("/public/info", (req, res) => {
+  return res.status(200).json({
+    message: "Welcome stranger! This info is public.",
+  });
+});
+
+app.get("/protected/profile", (req, res) => {
+  const authHeader = req.headers.authorization || "";
+  const [scheme, token] = authHeader.split(" ");
+
+  if (scheme !== "Bearer" || !token) {
+    return res.status(401).json({
+      error: "Access token required",
+    });
+  }
+
+  return res.status(200).json({
+    message: "Token received",
+    token,
+  });
+});
+
+// Stage 2 (Task API): Read from Postgres
 app.get("/tasks", async (req, res) => {
   const allTasks = await db.getAllTasks();
   res.status(200).json(allTasks);
@@ -87,7 +110,7 @@ app.get("/tasks/:id", async (req, res) => {
   res.status(200).json(task);
 });
 
-// Stage 3: Full CRUD on Postgres
+// Stage 3 (Task API): Full CRUD on Postgres
 app.post("/tasks", async (req, res) => {
   const { title } = req.body;
 
