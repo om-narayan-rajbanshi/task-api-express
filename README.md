@@ -258,3 +258,65 @@ DELETE FROM tasks WHERE done = 1;
 
 # Database screenshot
 ![sqlite-tasks](image.png)
+
+
+# Task API (Express + PostgreSQL + Docker Compose)
+
+A RESTful Task Management API built with Node.js, Express, and PostgreSQL, containerized with Docker Compose so the entire stack starts with a single command.
+
+## Quick Start (One-Command Stack)
+
+1. Copy the example environment file:
+   ```bash
+   cp .env.example .env
+   ```
+
+2. Start both the API and PostgreSQL database:
+   ```bash
+   docker compose up --build
+   ```
+
+3. The API will be live at `http://localhost:3000` (Swagger UI documentation available at `http://localhost:3000/docs`).
+
+## Environment Variables
+
+Configure your local `.env` using `.env.example` as a reference (never commit `.env` to Git):
+
+| Variable | Description | Example |
+| :--- | :--- | :--- |
+| `DATABASE_URL` | PostgreSQL connection string | `postgres://postgres:dev@localhost:5432/tasks` |
+| `PORT` | Port the Express server listens on | `3000` |
+
+*(Note: When running via `docker compose up`, `compose.yaml` automatically configures `DATABASE_URL` to connect to the `db` container service.)*
+
+## API Endpoints
+
+| Method | Endpoint | Description | Success Status | Error Status |
+| :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/` | API metadata and available endpoints | `200 OK` | — |
+| `GET` | `/health` | Service health check | `200 OK` | — |
+| `GET` | `/tasks` | List all tasks | `200 OK` | — |
+| `GET` | `/tasks/:id` | Get a single task by ID | `200 OK` | `404 Not Found` |
+| `POST` | `/tasks` | Create a new task (`{"title": "..."}`) | `201 Created` | `400 Bad Request` |
+| `PUT` | `/tasks/:id` | Update a task (`title` and/or `done`) | `200 OK` | `400 Bad Request` / `404 Not Found` |
+| `DELETE` | `/tasks/:id` | Delete a task by ID | `204 No Content` | `404 Not Found` |
+
+## Sample `curl -i` Output
+
+```http
+$ curl -i http://localhost:3000/tasks
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 152
+
+[
+  {"id":1,"title":"Learn Postgres","done":false},
+  {"id":2,"title":"Create a CRUD API","done":false},
+  {"id":3,"title":"Test data persistence","done":false}
+]
+```
+
+## Database Verification
+
+![PostgreSQL Tasks Table](./postgres-tasks.png)
